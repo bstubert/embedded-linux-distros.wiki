@@ -15,7 +15,7 @@ Interestingly, the Toradex BSP 6.x still uses meta-qt5 and not meta-qt6. The kas
 
 ## Build Failures
 
-### Server source.codeaurora.org shut down on 31 March 2023
+### Fetcher Failure for libdrm-imx and wayland-protocols-imx
 
 The build fails with a fetcher error for the repositories `libdrm-imx.git` and `wayland-protocols-imx.git` (both from `meta-freescale` layer), because the server source.codeaurora.org was shut down on 31 March 2023. Both repos are now hosted on the [nxp-imx server](https://github.com/nxp-imx/). We temporarily add the files `layers/meta-toradex-demos/recipes-graphics/wayland/wayland-protocols_%.imx.bbappend` 
 
@@ -36,7 +36,9 @@ Building the recipe `meta-freescale/recipes-bsp/isp-imx/isp-imx_4.2.2.19.0.bb` f
     If this change is expected (e.g. you have upgraded to a new version without updating the checksums) then you can use these lines within the recipe:
     SRC_URI[sha256sum] = "ab65a413f397230010266579df570beac5fde4af430e31fc251d7cf7c8fa2232"
 
-This failure is probably caused by the earlier failures. We temporarily add the file `layers/meta-toradex-demos/recipes-bsp/isp-imx/isp-imx_%.bbappend`
+### Fetcher and Installation Failure for isp-imx
+
+This failure might be caused by the earlier failure for `libdrm-imx`. We temporarily add the file `layers/meta-toradex-demos/recipes-bsp/isp-imx/isp-imx_%.bbappend`
 
     SRC_URI[md5sum] = "01f83394df91091f414f122c339c02bc"
     SRC_URI[sha256sum] = "ab65a413f397230010266579df570beac5fde4af430e31fc251d7cf7c8fa2232"
