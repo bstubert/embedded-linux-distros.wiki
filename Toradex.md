@@ -13,7 +13,11 @@ Interestingly, the Toradex BSP 6.x still uses meta-qt5 and not meta-qt6. The kas
     $ export KAS_BUILD_DIR=$PWD/build-verdin-imx8mp
     $ kas-container build ../embedded-linux-distros/yocto-4.0/toradex/verdin-imx8mp-6.1.0.yml
 
-The build fails with a fetcher error for the repositories `libdrm-imx.git` and `wayland-protocols-imx.git`, because the server source.codeaurora.org was shut down on 31 March 2023. Both repos are now hosted on the [nxp-imx server](https://github.com/nxp-imx/). We temporarily add the files `layers/meta-toradex-demos/recipes-graphics/wayland/wayland-protocols_%.imx.bbappend` 
+## Build Failures
+
+### Server source.codeaurora.org shut down on 31 March 2023
+
+The build fails with a fetcher error for the repositories `libdrm-imx.git` and `wayland-protocols-imx.git` (both from `meta-freescale` layer), because the server source.codeaurora.org was shut down on 31 March 2023. Both repos are now hosted on the [nxp-imx server](https://github.com/nxp-imx/). We temporarily add the files `layers/meta-toradex-demos/recipes-graphics/wayland/wayland-protocols_%.imx.bbappend` 
 
     SRC_URI = "git://git@github.com/nxp-imx/wayland-protocols-imx.git;protocol=https;branch=wayland-protocols-imx-1.25"
     SRCREV = "a104fb66d1b899dc04077422c2204638675ee4a6"
@@ -25,11 +29,29 @@ and `layers/meta-toradex-demos/recipes-graphics/drm/libdrm_%.imx.bbappend`
 
 We will eventually move these two `.bbappend` files to our own layer `meta-embeddeduse`, because we should never modify existing layers.
 
+Building the recipe `meta-freescale/recipes-bsp/isp-imx/isp-imx_4.2.2.19.0.bb` fails with this error:
 
+    File: '/work/downloads/isp-imx-4.2.2.19.0.bin' has md5 checksum '01f83394df91091f414f122c339c02bc' when 'd0350ad40df96a84efc4802975f92c91' was expected
+    File: '/work/downloads/isp-imx-4.2.2.19.0.bin' has sha256 checksum 'ab65a413f397230010266579df570beac5fde4af430e31fc251d7cf7c8fa2232' when '5544aef41546906bc4999de1980e4706cf241c93732633efde57b018ac4863c3' was expected
+    If this change is expected (e.g. you have upgraded to a new version without updating the checksums) then you can use these lines within the recipe:
+    SRC_URI[sha256sum] = "ab65a413f397230010266579df570beac5fde4af430e31fc251d7cf7c8fa2232"
 
+This failure is probably caused by the earlier failures. We temporarily add the file `layers/meta-toradex-demos/recipes-bsp/isp-imx/isp-imx_%.bbappend`
 
+    SRC_URI[md5sum] = "01f83394df91091f414f122c339c02bc"
+    SRC_URI[sha256sum] = "ab65a413f397230010266579df570beac5fde4af430e31fc251d7cf7c8fa2232"
 
+Again, we will eventually move the `.bbappend` file to our own layer `meta-embeddeduse`.
 
+The install task for `isp-imx` fails as well.
 
+    | DEBUG: Executing shell function do_install
+    | cp: cannot stat '/build/tmp/work/cortexa53-mx8mp-tdx-linux/isp-imx/4.2.2.19.0-r0/build/generated/release/bin/*2775*': No such file or directory
+
+For the moment, we comment out the offending line in `do_install` of `layers/meta-freescale/recipes-bsp/isp-imx/isp-imx_4.2.2.19.0.bb`. It is not even clear whether we need the `isp-imx` package (an [Image Signal Processor](https://www.verisilicon.com/en/IPPortfolio/VivanteISPIP)).
+
+    cp -r ${B}/generated/release/bin/*_test ${D}/opt/imx8-isp/bin
+    # cp -r ${B}/generated/release/bin/*2775* ${D}/opt/imx8-isp/bin
+    cp -r ${B}/generated/release/bin/*.xml ${D}/opt/imx8-isp/bin
 
 
