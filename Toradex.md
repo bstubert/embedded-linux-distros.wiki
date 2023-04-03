@@ -57,3 +57,29 @@ For the moment, we comment out the offending line in `do_install` of `layers/met
     cp -r ${B}/generated/release/bin/*.xml ${D}/opt/imx8-isp/bin
 
 
+## Creating Our Own Image
+
+Our image should be usable with BSPs from other vendors without change.
+
+We copy `tdx-reference-multimedia-image.bb` from `meta-toradex-demos` into `recipes-images/images/smart-hmi-platform-image.bb`, change `SUMMARY` and `DESCRIPTION` to our wishes, remove the `colibri` overrides of `APP_LAUNCH_WAYLAND` and remove all assignments to `APP_LAUNCH_X11`, See commit 1bb18bb1 in `meta-embeddeduse`.
+
+We add the repo `meta-embeddeduse` to the kas configuration file and change the target/image name to `smart-hmi-platform-image`. See commit eeaa5400 in `embedded-linux-distros`.
+
+The build fails with this error:
+
+    ERROR: ParseError at /build/../work/layers/meta-embeddeduse/recipes-images/images/smart-hmi-platform-image.bb:1: Could not include required file tdx-reference-minimal-image.bb
+
+As we need to get rid of `tdx-reference-minimal-image.bb` anyway, we merge its contents into `smart-hmi-platform-image.bb` (see e87c51c6).
+
+Next we replace all Toradex-specific `packagegroup*tdx*` with our own ones. Here is our todo list:
+
+    packagegroup-base-tdx-cli
+    packagegroup-machine-tdx-cli
+    packagegroup-tdx-cli
+    packagegroup-tdx-graphical
+    packagegroup-tdx-qt5
+    packagegroup-wifi-fw-tdx-cli
+    packagegroup-wifi-tdx-cli
+
+
+
