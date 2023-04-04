@@ -29,14 +29,14 @@ and `layers/meta-toradex-demos/recipes-graphics/drm/libdrm_%.imx.bbappend`
 
 We will eventually move these two `.bbappend` files to our own layer `meta-embeddeduse`, because we should never modify existing layers.
 
+### Fetcher and Installation Failure for isp-imx
+
 Building the recipe `meta-freescale/recipes-bsp/isp-imx/isp-imx_4.2.2.19.0.bb` fails with this error:
 
     File: '/work/downloads/isp-imx-4.2.2.19.0.bin' has md5 checksum '01f83394df91091f414f122c339c02bc' when 'd0350ad40df96a84efc4802975f92c91' was expected
     File: '/work/downloads/isp-imx-4.2.2.19.0.bin' has sha256 checksum 'ab65a413f397230010266579df570beac5fde4af430e31fc251d7cf7c8fa2232' when '5544aef41546906bc4999de1980e4706cf241c93732633efde57b018ac4863c3' was expected
     If this change is expected (e.g. you have upgraded to a new version without updating the checksums) then you can use these lines within the recipe:
     SRC_URI[sha256sum] = "ab65a413f397230010266579df570beac5fde4af430e31fc251d7cf7c8fa2232"
-
-### Fetcher and Installation Failure for isp-imx
 
 This failure might be caused by the earlier failure for `libdrm-imx`. We temporarily add the file `layers/meta-toradex-demos/recipes-bsp/isp-imx/isp-imx_%.bbappend`
 
@@ -61,6 +61,8 @@ For the moment, we comment out the offending line in `do_install` of `layers/met
 
 Our image should be usable with BSPs from other vendors without change.
 
+### The Initial Image Recipe
+
 We copy `tdx-reference-multimedia-image.bb` from `meta-toradex-demos` into `recipes-images/images/smart-hmi-platform-image.bb`, change `SUMMARY` and `DESCRIPTION` to our wishes, remove the `colibri` overrides of `APP_LAUNCH_WAYLAND` and remove all assignments to `APP_LAUNCH_X11`, See commit 1bb18bb1 in `meta-embeddeduse`.
 
 We add the repo `meta-embeddeduse` to the kas configuration file and change the target/image name to `smart-hmi-platform-image`. See commit eeaa5400 in `embedded-linux-distros`.
@@ -70,6 +72,14 @@ The build fails with this error:
     ERROR: ParseError at /build/../work/layers/meta-embeddeduse/recipes-images/images/smart-hmi-platform-image.bb:1: Could not include required file tdx-reference-minimal-image.bb
 
 As we need to get rid of `tdx-reference-minimal-image.bb` anyway, we merge its contents into `smart-hmi-platform-image.bb` (see e87c51c6).
+
+### Fixing the Temporary Changes
+
+We made some temporary changes to the `meta-freescale` both directly and indirectly through `.bbappend` files in `meta-toradex-demos`. We must make these changes permanent in the layer `meta-embeddeduse`. Remember: We never change existing layers. This is an application of the open-closed principle.
+
+
+
+### Defining Our Own Package Groups
 
 Next we replace all Toradex-specific `packagegroup*tdx*` with our own ones. Here is our todo list:
 
