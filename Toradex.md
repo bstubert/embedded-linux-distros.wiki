@@ -19,11 +19,72 @@ Interestingly, the Toradex BSP 6.x still uses meta-qt5 and not meta-qt6. The kas
 
 Our image should be usable with BSPs from other vendors without change.
 
-We know that the image `meta-toradex-demos/recipes-images/imagestdx-reference-multimedia-image.bb` builds fine. We take this as the basis and transform it into our own image recipe `recipes-images/images/smart-hmi-platform-image.bb`. We do the complete transformation in the layer `meta-toradex-demos`. We remove unnecessary recipes from the layer. Once done, we rename `meta-toradex-demos` into `meta-embeddeduse` and build this layer from scratch.
+### Copying recipes from meta-toradex-demos
 
-### The Initial Image Recipe
+We copy the image recipes and packagroups from `meta-toradex-demos` to `meta-embeddeduse`.
 
-We copy `tdx-reference-multimedia-image.bb` from `meta-toradex-demos` into `recipes-images/images/smart-hmi-platform-image.bb`, change `SUMMARY` and `DESCRIPTION` to our wishes, remove the `colibri` overrides of `APP_LAUNCH_WAYLAND` and remove all assignments to `APP_LAUNCH_X11`, See commit 1bb18bb1 in `meta-embeddeduse`.
+    $ cd work-yocto-4.0/layers
+    $ mkdir -p meta-embeddeduse/recipes-images/images
+    $ cp meta-toradex-demos/recipes-images/images/* meta-embeddeduse/recipes-images/images
+
+We rename `tdx-reference-multimedia-image.bb` to `smart-hmi-platform-image.bb`. We change the summary, description and image name in `smart-hmi-platform-image.bb`:
+
+    SUMMARY = "Smart HMI Platform"
+    DESCRIPTION = "Embedded Linux image for smart HMI platform based on Qt 6"
+    export IMAGE_BASENAME = "Smart-HMI-Platform"
+
+In the kas configuration `verdin-imx8mp-6.1.0.yml`, we change the target to the new image name:
+
+    target: smart-hmi-platform-image
+
+We remove `meta-toradex-demos` from the `repos` list and add `meta-embeddeduse` as a local repository:
+
+    meta-embeddeduse:
+        path: "layers/meta-embeddeduse"
+
+The build fails, because the class `toradex-mirrors.bbclass` doesn't exist. This class is inherited in `local.conf` defined in the kas configuration. We copy the class:
+
+    $ cp meta-toradex-demos/classes/toradex-mirrors.bbclass meta-embeddeduse/classes
+
+The build fails with this error:
+
+    ERROR: Nothing RPROVIDES 'timestamp-service' (but /build/../work/layers/meta-embeddeduse/recipes-images/images/smart-hmi-platform-image.bb RDEPENDS on or otherwise requires it)
+
+`timestamp-service` provides a poor man's RTC using timestamps. It is included by `tdx-reference-minimal-image.bb`. We leave it in the image for the moment, as it's not clear whether and how we can do without it.
+
+    $ mkdir -p meta-embeddeduse/recipes-core/systemd/
+    $ cp -r meta-toradex-demos/recipes-core/systemd/timestamp-service* meta-embeddeduse/recipes-core/systemd/
+
+The next build error is
+
+    ERROR: Nothing RPROVIDES 'wayland-qtdemo-launch-cinematicexperience' (but /build/../work/layers/meta-embeddeduse/recipes-images/images/smart-hmi-platform-image.bb RDEPENDS on or otherwise requires it)
+
+`wayland-qtdemo-launch-cinematicexperience` is the Qt application that is started by the Linux image on start-up by default. We will replace it by our own application. For now, we remove all machine-specific overrides of `APP_LAUNCH_WAYLAND` and `APP_LAUNCH_X11` and we assign the empty string to `APP_LAUNCH_WAYLAND` and `APP_LAUNCH_X11`. The image recipe contains the following lines referring to the two.
+
+    APP_LAUNCH_WAYLAND ?= ""
+    
+    APP_LAUNCH_X11 ?= ""
+    
+    IMAGE_INSTALL += " \
+        ${@bb.utils.contains('DISTRO_FEATURES', 'wayland', \
+                             '${APP_LAUNCH_WAYLAND}', '', d)} \
+        ${@bb.utils.contains('DISTRO_FEATURES', 'x11 wayland', \
+                             'weston-xwayland xterm', \
+           bb.utils.contains('DISTRO_FEATURES', 'x11', '${APP_LAUNCH_X11}', '', d), d)} \
+
+If we comment out one of `APP_LAUNCH_WAYLAND` or `APP_LAUNCH_X11`, we get an expansion error. So, that's not the way to go.
+
+The build fails with error messages similar to the following for some packages:
+
+    ERROR: Nothing RPROVIDES 'gpicview' (but /build/../work/layers/meta-embeddeduse/recipes-images/images/smart-hmi-platform-image.bb RDEPENDS on or otherwise requires it)
+
+ - We remove `gpicview`, `media-files` from `smart-hmi-platform-image.bb`.
+ - We remove `packagegroup-dotnet-deps`, `mmc-utils-cos`, `cpuburn-a53`, `tdx-oak-sensors`, `serial-test`, `hostapd-example` from `packagegroup-tdx-cli.bb`
+ - We remove `clpeak` from `packagegroup-tdx-graphical.bb`
+
+All these packages are added by the `meta-toradex-demos` layers. As none of them is necessary for the image, we remove them.
+
+The Yocto build gets past the parsing-recipes stage and starts building the image.
 
 
 
