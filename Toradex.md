@@ -84,7 +84,35 @@ The build fails with error messages similar to the following for some packages:
 
 All these packages are added by the `meta-toradex-demos` layers. As none of them is necessary for the image, we remove them.
 
-The Yocto build gets past the parsing-recipes stage and starts building the image.
+The Yocto build gets past the parsing-recipes stage and builds the image.
+
+
+### Adding Our Own Application
+
+We add the recipe `cuteradio_1.0.bb` - a simple Internet radio app - to `recipes-apps/radio`. We add `cuteradio` to `IMAGE_INSTALL` in `smart-hmi-platform-image.bb` and remove all lines containing `APP_LAUNCH_WAYLAND` or `APP_LAUNCH_X11`. We add the packages `weston`, `weston-xwayland` and `xterm` directly to `IMAGE_INSTALL`.
+
+We copy the subdirectory `recipes-graphics/wayland-app-launch` from the `yocto-3.1` of `meta-embeddeduse` into the `main` branch. We update the override syntax from Yocto 3.1 to 4.0.
+
+The configure step of `cuteradio_1.0.bb` fails with 
+
+    | CMake Error at /build/tmp/work/cortexa53-tdx-linux/cuteradio/1.0+gitAUTOINC-r0/recipe-sysroot/usr/lib/cmake/Qt5Multimedia/Qt5MultimediaConfig.cmake:31 (message):
+    |   The imported target "Qt5::Multimedia" references the file
+    | 
+    |      "/build/tmp/work/cortexa53-tdx-linux/cuteradio/1.0+gitAUTOINC-r0/recipe-sysroot/usr/lib/plugins/videoimx6vivantevideonode"
+    | 
+    |   but this file does not exist.     Possible reasons include:
+    | 
+    |   * The file was deleted, renamed, or moved to another location.
+    | 
+    |   * An install or uninstall procedure did not complete successfully.
+    | 
+    |   * The installation package was faulty and contained
+    | 
+    |      "/build/tmp/work/cortexa53-tdx-linux/cuteradio/1.0+gitAUTOINC+1955b0c832-r0/recipe-sysroot/usr/lib/cmake/Qt5Multimedia/Qt5Multimedia_QSGVivanteVideoNodeFactory.cmake"
+    | 
+    |   but not all the files it references.
+
+The file `Qt5Multimedia_QSGVivanteVideoNodeFactory.cmake` is only generated for Qt 5.15.3 but not for Qt 5.15.7. In the kas configuration, we set the `refspec` of the `meta-qt5` repo to `kirkstone`. This triggers a build of Qt 5.15.7 instead of Qt 5.15.3.
 
 
 
