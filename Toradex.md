@@ -84,8 +84,7 @@ The build fails with error messages similar to the following for some packages:
 
 All these packages are added by the `meta-toradex-demos` layers. As none of them is necessary for the image, we remove them.
 
-The Yocto build gets past the parsing-recipes stage and builds the image.
-
+The Yocto build gets past the parsing-recipes stage and builds the image successfully.
 
 ### Adding Our Own Application
 
@@ -111,8 +110,52 @@ The configure step of `cuteradio_1.0.bb` fails with
     |      "/build/tmp/work/cortexa53-tdx-linux/cuteradio/1.0+gitAUTOINC+1955b0c832-r0/recipe-sysroot/usr/lib/cmake/Qt5Multimedia/Qt5Multimedia_QSGVivanteVideoNodeFactory.cmake"
     | 
     |   but not all the files it references.
+    | 
+    | Call Stack (most recent call first):
+    |   /build/tmp/work/cortexa53-tdx-linux/cuteradio/1.0+gitAUTOINC+1955b0c832-r0/recipe-sysroot/usr/lib/cmake/Qt5Multimedia/Qt5MultimediaConfig.cmake:236 (_qt5_Multimedia_check_file_exists)
+    |   /build/tmp/work/cortexa53-tdx-linux/cuteradio/1.0+gitAUTOINC+1955b0c832-r0/recipe-sysroot/usr/lib/cmake/Qt5Multimedia/Qt5Multimedia_QSGVivanteVideoNodeFactory.cmake:5 (_populate_Multimedia_plugin_properties)
+    |   /build/tmp/work/cortexa53-tdx-linux/cuteradio/1.0+gitAUTOINC+1955b0c832-r0/recipe-sysroot/usr/lib/cmake/Qt5Multimedia/Qt5MultimediaConfig.cmake:245 (include)
+    |   CMakeLists.txt:23 (find_package)
+    | 
+    | 
+    | -- Configuring incomplete, errors occurred!
+    | See also "/build/tmp/work/cortexa53-tdx-linux/cuteradio/1.0+gitAUTOINC+1955b0c832-r0/build/CMakeFiles/CMakeOutput.log".
+    | WARNING: exit code 1 from a shell command.
+    ERROR: Task (/build/../work/layers/meta-embeddeduse/recipes-apps/radio/cuteradio_1.0.bb:do_configure) failed with exit code '1
 
-The file `Qt5Multimedia_QSGVivanteVideoNodeFactory.cmake` is only generated for Qt 5.15.3 but not for Qt 5.15.7. In the kas configuration, we set the `refspec` of the `meta-qt5` repo to `kirkstone`. This triggers a build of Qt 5.15.7 instead of Qt 5.15.3.
+`Qt5MultimediaConfig.cmake:245` includes the plugin target `Qt5Multimedia_QSGVivanteVideoNodeFactory.cmake`. The plugin targets are collected in lines 223-229:
+
+    # In Qt 5.15 the glob pattern was relaxed to also catch plugins not literally named Plugin.
+    # Define QT5_STRICT_PLUGIN_GLOB or ModuleName_STRICT_PLUGIN_GLOB to revert to old behavior.
+    if (QT5_STRICT_PLUGIN_GLOB OR Qt5Multimedia_STRICT_PLUGIN_GLOB)
+        file(GLOB pluginTargets "${CMAKE_CURRENT_LIST_DIR}/Qt5Multimedia_*Plugin.cmake")
+    else()
+        file(GLOB pluginTargets "${CMAKE_CURRENT_LIST_DIR}/Qt5Multimedia_*.cmake")
+    endif()
+
+It seems that both `QT5_STRICT_PLUGIN_GLOB` and `Qt5Multimedia_STRICT_PLUGIN_GLOB` are false. Hence, the build uses the relaxed plugin detection. This adds `Qt5Multimedia_QSGVivanteVideoNodeFactory.cmake` as a plugin target. This breaks the build. The issue [CMake configure using QtQuick fails because plugin detection was relaxed in Qt 5.15](https://github.com/meta-qt5/meta-qt5/issues/365) of `meta-qt5` deals with the same problem. The `.bbappend` file given there as a workaround will not fix our problem. The `Qt5Multimedia*.cmake` exported by `qtmultimedia` and used by `cuteradio` are identical.
+
+A more likely workaround would be to set `QT5_STRICT_PLUGIN_GLOB` or `Qt5Multimedia_STRICT_PLUGIN_GLOB` to true to avoid the relaxed plugin matching. There is an alternative, which is already used for the non-existing plugin target `videoeglvideonode` in `meta-qt5/recipes-qt/qt5/qtmultimedia_git.bb`:
+
+    # Temporary work around for Qt5MultimediaConfig.cmake referencing non-existent videoeglvideonode directory
+    do_install:append() {
+        install -d ${D}${OE_QMAKE_PATH_PLUGINS}/videoeglvideonode
+    }
+    FILES:${PN} += "${OE_QMAKE_PATH_PLUGINS}/videoeglvideonode"
+
+We add similar lines to `qt5-layer/recipes-qt/qt5/qtmultimedia_%.bbappend` in our layer.
+
+    do_install:append() {
+        install -d ${D}${OE_QMAKE_PATH_PLUGINS}/videoimx6vivantevideonode
+    }
+    FILES:${PN} += "${OE_QMAKE_PATH_PLUGINS}/videoimx6vivantevideonode"
+
+The build is successful.
+
+
+### Upgrading from Qt 5.15.3 to 5.15.7
+
+In the kas configuration, we set the `refspec` of the `meta-qt5` repo to `kirkstone`. This triggers a build of Qt 5.15.7 instead of Qt 5.15.3.
 
 
 
