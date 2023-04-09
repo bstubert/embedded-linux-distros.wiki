@@ -172,6 +172,10 @@ The radio autostarts on power-up, when we add `weston` as an image feature and r
         weston \
     "
 
+We make the texts appear by configuring Qt to use `fontconfig`. We create the file `qt5-layer/recipes-qt/qt5/qtbase_%.bbappend` with this content:
+
+    # Enable fontconfig to get system freetype fonts
+    PACKAGECONFIG_FONTS += "fontconfig"
 
 
 ### Upgrading from Qt 5.15.3 to 5.15.7
