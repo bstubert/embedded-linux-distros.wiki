@@ -90,8 +90,6 @@ The Yocto build gets past the parsing-recipes stage and builds the image success
 
 We add the recipe `cuteradio_1.0.bb` - a simple Internet radio app - to `recipes-apps/radio`. We add `cuteradio` to `IMAGE_INSTALL` in `smart-hmi-platform-image.bb` and remove all lines containing `APP_LAUNCH_WAYLAND` or `APP_LAUNCH_X11`. We add the packages `weston`, `weston-xwayland` and `xterm` directly to `IMAGE_INSTALL`.
 
-We copy the subdirectory `recipes-graphics/wayland-app-launch` from the `yocto-3.1` of `meta-embeddeduse` into the `main` branch. We update the override syntax from Yocto 3.1 to 4.0.
-
 The configure step of `cuteradio_1.0.bb` fails with 
 
     | CMake Error at /build/tmp/work/cortexa53-tdx-linux/cuteradio/1.0+gitAUTOINC-r0/recipe-sysroot/usr/lib/cmake/Qt5Multimedia/Qt5MultimediaConfig.cmake:31 (message):
@@ -152,6 +150,21 @@ We add similar lines to `qt5-layer/recipes-qt/qt5/qtmultimedia_%.bbappend` in ou
 
 The build is successful.
 
+We copy the subdirectory `recipes-graphics/wayland-app-launch` from the `meta-toradex-demos` to `meta-embeddeduse`. We remove the files `wayland-qtdemo-launch-analogclock_1.0.bb`, `wayland-qtdemo-launch-qtsmarthome_1.0.bb` and `wayland-qtdemo-launch-cinematicexperience_1.0.bb`. We create the file `wayland-cuteradio_1.0.bb` with the following content:
+
+    INITIAL_APP_PKGS ?= "cuteradio"
+    APPLICATION_ENVIRONMENT ?= 'QT_QPA_PLATFORM=wayland-egl'
+    WAYLAND_APPLICATION ?= "/usr/bin/cuteradio"
+    
+    require wayland-app-launch.inc
+
+We add `cuteradio` and `wayland-cuteradio` to `IMAGE_INSTALL` in `smart-hmi-platform-image.bb`.
+
+The `wayland-app-launch.service` is installed in the rootfs, but it is not started automatically at power-up. When we start it manually with
+
+    $ systemctl start wayland-app-launch
+
+`cuteradio` starts and plays the radio station. The text for the radio station is missing, as the fonts were not installed.
 
 ### Upgrading from Qt 5.15.3 to 5.15.7
 
