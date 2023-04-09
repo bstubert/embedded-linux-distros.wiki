@@ -164,7 +164,15 @@ The `wayland-app-launch.service` is installed in the rootfs, but it is not start
 
     $ systemctl start wayland-app-launch
 
-`cuteradio` starts and plays the radio station. The text for the radio station is missing, as the fonts were not installed.
+`cuteradio` starts and plays the radio station. The text for the radio station is missing.
+
+The radio autostarts on power-up, when we add `weston` as an image feature and remove `weston` from `IMAGE_INSTALL`:
+
+    IMAGE_FEATURES += " \
+        weston \
+    "
+
+
 
 ### Upgrading from Qt 5.15.3 to 5.15.7
 
