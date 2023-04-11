@@ -182,11 +182,9 @@ We make the texts appear by configuring Qt to use `fontconfig`. We create the fi
 
 In the kas configuration, we set the `refspec` of the `meta-qt5` repo to `kirkstone`. This triggers a build of Qt 5.15.7 instead of Qt 5.15.3.
 
+### Mimising and Modularising the Package Groups
 
-
-### Defining Our Own Package Groups
-
-Next we replace all Toradex-specific `packagegroup*tdx*` with our own ones. Here is our todo list:
+We replace all Toradex-specific `packagegroup*tdx*` from `meta-toradex-demos` with our own ones. Here is our todo list:
 
     packagegroup-base-tdx-cli
     packagegroup-machine-tdx-cli
@@ -195,6 +193,35 @@ Next we replace all Toradex-specific `packagegroup*tdx*` with our own ones. Here
     packagegroup-tdx-qt5
     packagegroup-wifi-fw-tdx-cli
     packagegroup-wifi-tdx-cli
+
+#### packagegroup-tdx-qt5
+
+We rename this package group to `packagegroup-qt-lgpl`, as we want it to provide only Qt modules under LGPL. We don't want any mix with paid or GPL Qt modules. We can have a separate package group for these.
+
+We remove all references to `demos` packages. We remove machine-specific overrides. We remove all packages not under LGPL-3.0 from the list `RRECOMMENDS:${PN}-libs`. We remove Qt packages under LGPL-3.0 that are not needed in typical smart HMIs. We can add these packages when needed. This leaves us with the following Qt modules:
+
+    qtbase
+    qtconnectivity
+    qtdeclarative
+    qtgraphicaleffects
+    qtimageformats
+    qtmultimedia
+    qtquickcontrols2
+    qtremoteobjects
+    qtsensors
+    qtserialbus
+    qtserialport
+    qtsystems
+    qttools
+    qttranslations
+    qtwayland
+
+
+
+### Upgrading from meta-qt5 to meta-qt6
+
+
+
 
 
 
