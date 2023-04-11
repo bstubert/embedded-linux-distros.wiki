@@ -219,6 +219,8 @@ We remove all references to `demos` packages. We remove machine-specific overrid
 
 ### Upgrading from meta-qt5 to meta-qt6
 
+#### Preparations
+
 The Qt6 version of `cuteradio` can be found in the `main` branch of the `cuteradio-apps` repo. The Qt5 version is now in the `qt5` branch.
 
 We change the repo entry for `meta-qt5` to one for `meta-qt6`:
@@ -229,6 +231,8 @@ We change the repo entry for `meta-qt5` to one for `meta-qt6`:
         path: "layers/meta-qt6"
 
 Note that the versioning scheme changed for `meta-qt6`. The versions are not Yocto versions any more but Qt versions. We can use Qt 6.2 or newer with any Yocto 3.1 or newer. See my post [Compatibility between Yocto and Qt 6 Versions](https://embeddeduse.com/2023/02/04/compatibility-between-yocto-and-qt-6-versions/).
+
+#### Parsing Errors
 
 The build fails with an error in `cuteradio_1.0.bb`:
 
@@ -273,4 +277,7 @@ to `local.conf` via the kas configuration file (section `local_conf_header`). No
 
 At this point, Yocto starts building the Qt 6.5 libraries.
 
+#### Build Errors
+
+Building `libQt6Gui.so.6.5.0` fails with several undefined references to `glX*` symbols originating from `src/gui/opengl/platform/unix/qglxconvenience.cpp`. 
 
