@@ -165,7 +165,7 @@ We make the texts appear by configuring Qt to use `fontconfig`. We create the fi
 
 In the kas configuration, we set the `refspec` of the `meta-qt5` repo to `kirkstone`. This triggers a build of Qt 5.15.7 instead of Qt 5.15.3.
 
-# Mimising and Modularising the Package Groups
+# Minimising and Modularising the Package Groups
 
 We replace all Toradex-specific `packagegroup*tdx*` from `meta-toradex-demos` with our own ones. Here is our todo list:
 
