@@ -1,5 +1,9 @@
 # Context
 
+# Building the Image
+
+**NOTE: The build does not work yet.** I am trying to figure it out. This page shows you where I am struggling.
+
 # Preparations
 
 The Qt6 version of `cuteradio` can be found in the `main` branch of the `cuteradio-apps` repo. The Qt5 version is now in the `qt5` branch.
