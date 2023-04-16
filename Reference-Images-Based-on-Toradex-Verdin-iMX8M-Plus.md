@@ -8,13 +8,7 @@ We follow the instructions [Setting Up Yocto Projects with kas](https://embedded
 
     $ repo init -u git://git.toradex.com/toradex-manifest.git -b refs/tags/6.1.0 -m tdxref/default.xml
 
-Interestingly, the Toradex BSP 6.x still uses meta-qt5 and not meta-qt6. The kas configuration file can be found in [verdin-imx8mp-6.1.0.yml](https://raw.githubusercontent.com/bstubert/embedded-linux-distros/main/yocto-4.0/toradex/verdin-imx8mp-6.1.0.yml). Here are the commands for the kas build:
-
-    $ mkdir work-yocto-4.0
-    $ cd work-yocto-4.0
-    $ export KAS_BUILD_DIR=$PWD/build-verdin-imx8mp
-    $ kas-container build ../embedded-linux-distros/yocto-4.0/toradex/verdin-imx8mp-6.1.0.yml
-
+Interestingly, the Toradex BSP 6.x still uses meta-qt5 and not meta-qt6. The kas configuration file can be found in [verdin-imx8mp-6.1.0.yml](https://raw.githubusercontent.com/bstubert/embedded-linux-distros/yocto-4.0-qt5/yocto-4.0/toradex/verdin-imx8mp-6.1.0.yml).
 
 ## [Reference Image: Verdin iMX8M Plus, Yocto 4.0, Qt 5.15](https://github.com/bstubert/embedded-linux-distros/wiki/Reference-Image:-Verdin-iMX8M-Plus,-Yocto-4.0,-Qt-5.15)
 
