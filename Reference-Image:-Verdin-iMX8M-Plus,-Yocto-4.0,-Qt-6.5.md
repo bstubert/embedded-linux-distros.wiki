@@ -146,24 +146,30 @@ Checking with `ldd` shows that `libqwayland-egl.so` and `libqwayland-generic.so`
         libQt5Gui.so.5 => not found
         libQt5Core.so.5 => not found
 
-All the other platform plugins depend on Qt 6. That's surprising, because:
-
-    .../cortexa53-tdx-linux/qtwayland/6.5.0-r0/image/usr/lib/plugins/platforms$ strings libqwayland-egl.so | grep -i qt6
-    libQt6WaylandEglClientHwIntegration.so.6
-    libQt6WaylandClient.so.6
-    libQt6Gui.so.6
-    libQt6Core.so.6
-
 Why does `libQt5WaylandClient` end up in the image with a Qt 6 build?!
 
     root@verdin-imx8mp:~# ls /usr/lib/libQt5*
     /usr/lib/libQt5WaylandClient.so.5     /usr/lib/libQt5WaylandClient.so.5.15.7  /usr/lib/libQt5WaylandCompositor.so.5.15
     /usr/lib/libQt5WaylandClient.so.5.15  /usr/lib/libQt5WaylandCompositor.so.5   /usr/lib/libQt5WaylandCompositor.so.5.15.7
 
-The same `grep` with `qt5` yields nothing. Also interesting: no recipe builds these Qt5 libraries. It seems that they are hanging around from the build with `meta-qt5`.
+The directory `/usr/lib/` does not contain the Qt6 version `libQt6WaylandClients.so`.
 
 builder@a8b936094d9f:/build$ oe-pkgdata-util find-path /usr/lib/libQt5WaylandClient.so.5.15.7
 ERROR: Unable to find any package producing path /usr/lib/libQt5WaylandClient.so.5.15.7
+
+The library `libQt5WaylandClient.so.5.15.7` only occurs in the `rootfs`. 
+
+    build-verdin-imx8mp/tmp/work$ find * -name "libQt5WaylandClient.so.5.15.7"
+    verdin_imx8mp-tdx-linux/smart-hmi-platform-image/1.0-r0/rootfs/usr/lib/libQt5WaylandClient.so.5.15.7
+
+So, it looks a lot like a leftover from the `meta-qt5` build. I built the image with a clean build directory - reusing the `sstate` and `downloads` directories. The Qt5 library is gone. `cuteradio` starts. It is not playing the radio station. But that's expected, because QtMultimedia uses ffmpeg instead of gstreamer for the first time. QtMultimedia has hardly ever worked out of the box for me.
+
+So, `meta-qt6` builds fine and runs with some multimedia problems.
+
+
+
+
+
 
 
 
