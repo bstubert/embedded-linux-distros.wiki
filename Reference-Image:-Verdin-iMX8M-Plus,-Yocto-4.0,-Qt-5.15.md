@@ -1,6 +1,19 @@
-# Creating a Custom Application Layer Image
+# Context
 
 Our image should be usable with BSPs from other vendors without change.
+
+# Building the image
+
+    $ git clone git@github.com:bstubert/embedded-linux-distros.git
+    $ cd embedded-linux-distros
+    $ git switch yocto-4.0-qt5
+    $ cd ..
+
+    $ mkdir work-yocto-4.0
+    $ cd work-yocto-4.0
+    $ export KAS_BUILD_DIR=$PWD/build-verdin-imx8mp
+    $ kas-container build ../embedded-linux-distros/yocto-4.0/toradex/verdin-imx8mp-6.1.0.yml
+
 
 # Copying recipes from meta-toradex-demos
 
