@@ -2,12 +2,12 @@
 
 # Building the Image
 
-$ git clone git@github.com:bstubert/embedded-linux-distros.git
+    $ git clone git@github.com:bstubert/embedded-linux-distros.git
 
-$ mkdir work-yocto-4.0
-$ cd work-yocto-4.0
-$ export KAS_BUILD_DIR=$PWD/build-verdin-imx8mp-qt6
-$ kas-container build ../embedded-linux-distros/yocto-4.0/toradex/verdin-imx8mp-6.1.0.yml
+    $ mkdir work-yocto-4.0
+    $ cd work-yocto-4.0
+    $ export KAS_BUILD_DIR=$PWD/build-verdin-imx8mp-qt6
+    $ kas-container build ../embedded-linux-distros/yocto-4.0/toradex/verdin-imx8mp-6.1.0.yml
 
 Make sure that you use a different build directory - e.g., `build-verdin-imx8mp-qt6` - for the build with `meta-qt6` than you used for the build with `meta-qt5`. Otherwise, `libQt5WaylandClient` or some other Qt5 library may end up in the Qt6 rootfs and makes it impossible to run Qt6 applications. You only need a new and empty build directory. You can reuse the `sstate` and `download` directories from the `meta-qt5` build.
 
